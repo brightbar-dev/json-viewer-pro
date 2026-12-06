@@ -8,7 +8,7 @@
  *   CHROME="/path/to/Google Chrome for Testing" \
  *   node store/capture/capture.mjs [unpacked-extension-dir]
  *
- * Writes store/screenshots/0N-*.png (1280x800) and store/promo/*.png
+ * Writes store/screenshots/0N-*.png (1280x800, numbered in listing_assets order) and store/promo/*.png
  * (440x280 and 1400x560): RGB PNGs with no alpha channel, as the store asks.
  * The data is fictional: store/capture/fixtures/*.json plus a generated
  * 60,000-product catalog. Nothing here is copied from any other extension.
@@ -102,7 +102,7 @@ const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace
 const stage = await chromium.launch({ headless: true, executablePath: CHROME });
 
 /** Lay out captured PNGs under a caption band and save a 1280x800 RGB PNG. */
-async function compose(file, caption, parts) {
+async function compose(file, caption, parts, extraHtml = '') {
   const page = await stage.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
   const imgs = parts
     .map((p) => `<img src="data:image/png;base64,${p.png.toString('base64')}" style="left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px">`)
@@ -118,7 +118,7 @@ async function compose(file, caption, parts) {
     .divider { position: absolute; top: 96px; bottom: 0; width: 2px; background: ${BRAND.to}; }
   </style></head><body>
     <div class="band"><div class="t">${escapeHtml(caption.title)}</div><div class="s">${escapeHtml(caption.sub)}</div></div>
-    ${imgs}${parts.length > 1 ? '<div class="divider" style="left:639px"></div>' : ''}
+    ${imgs}${extraHtml}${parts.length > 1 ? '<div class="divider" style="left:639px"></div>' : ''}
   </body></html>`);
   await page.screenshot({ path: file, type: 'png' });
   await page.close();
@@ -126,13 +126,45 @@ async function compose(file, caption, parts) {
 }
 
 // ---------- screenshots ----------
-const shot1 = await withExtension(async (page) => {
-  await open(page, '/orders.json');
-  return page.screenshot({ type: 'png' });
-});
-await compose(path.join(shotsDir, '01-tree-view.png'), { title: 'A fast, clean tree for any JSON response', sub: 'Syntax colours, item counts, clickable links and readable dates, with nothing to set up' }, [
-  { png: shot1, x: 0, y: 96, w: 1280, h: 704 },
-]);
+// 01: for someone choosing a JSON viewer. Our own tree on the 60,000-object catalog beside the facts the
+// description also states. Every line on the card is checked elsewhere: the permission and network claims
+// by scripts/check-privacy.mjs on each build, the speed by tests/e2e/perf.mjs. No other product appears.
+const shot0 = await withExtension(
+  async (page) => {
+    // The card says "under a second", so refuse to write the picture if this machine did not manage it.
+    const t0 = Date.now();
+    await page.goto(`${base}/catalog.json`);
+    await page.waitForSelector('.jvp-row', { timeout: 60000 });
+    const firstRender = Date.now() - t0;
+    console.log(`catalog.json (${(files['/catalog.json'].length / 1e6).toFixed(1)} MB) first render: ${firstRender} ms`);
+    if (firstRender >= 1000) throw new Error(`first render took ${firstRender} ms; the screenshot says under a second`);
+    await page.waitForTimeout(400);
+    const dismiss = page.locator('.jvp-notice button[aria-label="Dismiss"]');
+    if (await dismiss.count()) await dismiss.click();
+    await page.mouse.move(0, 703);
+    return page.screenshot({ type: 'png' });
+  },
+  { width: 760 },
+);
+const trustCard = `<div style="position:absolute;left:760px;top:96px;right:0;bottom:0;box-sizing:border-box;padding:38px 44px;background:#f3f6fc;font-family:${UI_FONT};color:#0f1b3d">
+  <div style="font-size:15px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#1e40af">What you can check</div>
+  <ul style="list-style:none;margin:20px 0 0;padding:0;font-size:21px;line-height:1.35">
+    <li style="margin-bottom:22px"><b style="color:#1e40af">&#10003;</b>&nbsp; No tracking, analytics, ads or donation pop-ups</li>
+    <li style="margin-bottom:22px"><b style="color:#1e40af">&#10003;</b>&nbsp; No network requests of its own, enforced by an automated check on every build</li>
+    <li style="margin-bottom:22px"><b style="color:#1e40af">&#10003;</b>&nbsp; Source available on GitHub (FSL-1.1-MIT)</li>
+    <li style="margin-bottom:22px"><b style="color:#1e40af">&#10003;</b>&nbsp; One API permission, storage, for your settings</li>
+  </ul>
+  <div style="margin-top:34px;padding-top:26px;border-top:2px solid #c7d4f0">
+    <div style="font-size:58px;font-weight:800;letter-spacing:-0.02em;line-height:1;color:#1e40af">12 MB</div>
+    <div style="margin-top:8px;font-size:21px;line-height:1.35">of JSON, 60,000 objects, drawn as a tree in under a second (the page on the left)</div>
+  </div>
+</div>`;
+await compose(
+  path.join(shotsDir, '01-switching-viewers.png'),
+  { title: 'Switching JSON viewers? Pick one you can check', sub: 'No tracking, no ads, no donation pop-ups. Source available. A 12 MB file in under a second.' },
+  [{ png: shot0, x: 0, y: 96, w: 760, h: 704 }],
+  trustCard,
+);
 
 const shot2 = await withExtension(
   async (page) => {
