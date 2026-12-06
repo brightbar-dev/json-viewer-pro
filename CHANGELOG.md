@@ -2,6 +2,13 @@
 
 All notable changes to JSON Viewer Pro will be documented in this file.
 
+## [0.9.1](https://github.com/brightbar-dev/json-viewer-pro/compare/json-viewer-pro-v0.9.0...json-viewer-pro-v0.9.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **store:** say "Source available", not "Open source", in the store summary ([#51](https://github.com/brightbar-dev/json-viewer-pro/issues/51)) ([617226e](https://github.com/brightbar-dev/json-viewer-pro/commit/617226ed6860655cf7385a69532da44c9ed4c4f0))
+
 ## [0.9.0](https://github.com/brightbar-dev/json-viewer-pro/compare/json-viewer-pro-v0.8.2...json-viewer-pro-v0.9.0) (2026-10-07)
 
 
