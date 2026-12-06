@@ -158,7 +158,7 @@ The rules are unit-tested in `tests/privacy.test.ts`.
 Brightbar JSON Viewer - Formatter, Beautifier & API Response Viewer
 
 ### Short Description
-JSON viewer and formatter: fast tree view for huge files, dark mode, JSONPath search, exact big numbers. No tracking. Open source.
+JSON viewer & formatter: fast tree view for huge files, dark mode, JSONPath, exact big numbers. No tracking. Source available.
 
 ### Detailed Description
 The text lives in `description` in `store/cws.json` and nowhere else (a copy here had drifted). `tests/store.test.mjs` checks its length and that every asset in `listing_assets` exists at the size the store asks for; `node tools/listing-drift.mjs` in `brightbar-dev/org-work` compares it with the live listing.
