@@ -63,6 +63,9 @@ jobs:
           name: zips
           path: .output/*.zip
           retention-days: 7
+          # .output is a dot-directory: without this, upload-artifact (v4.4+) skips every file in it
+          # and the amo and edge jobs fail with "Artifact not found for name: zips" (0.9.1, 2026-12-06).
+          include-hidden-files: true
 
       # Chrome Web Store API v2 (the v1 API stops on 2026-10-15). The logic lives in a script so that
       # tests/cws-publish.test.mjs can run it: the release path is otherwise untested until a release is cut.
