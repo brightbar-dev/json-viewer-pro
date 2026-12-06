@@ -3,6 +3,6 @@
     "message": "Brightbar JSON Viewer - Formatter, Beautifier & API Response Viewer"
   },
   "appDescription": {
-    "message": "JSON viewer and formatter: fast tree view for huge files, dark mode, JSONPath search, exact big numbers. No tracking. Open source."
+    "message": "JSON viewer & formatter: fast tree view for huge files, dark mode, JSONPath, exact big numbers. No tracking. Source available."
   }
 }
