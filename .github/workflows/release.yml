@@ -100,7 +100,7 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: '22'
-      - uses: brightbar-dev/wxt-packages/store-publish/amo@5bd6bb4cd9d3579f2c04a96175bcc09b8cfdfa0d # main (FSL custom-licence support)
+      - uses: brightbar-dev/wxt-packages/store-publish/amo@41cd2bcfbe5605e659a6c77965c3b17b8fe03a33 # merges private-package overrides into existing block
         with:
           build-only: ${{ vars.AMO_ENABLED != 'true' }}
           jwt-issuer: ${{ secrets.AMO_JWT_ISSUER }}
