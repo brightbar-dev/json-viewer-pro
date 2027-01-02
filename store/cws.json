@@ -33,7 +33,7 @@
       "Website content"
     ],
     "reasons": {
-      "Website content": "Reads the JSON text of the page the user opens and formats it on the device. Only settings are stored (storage.sync); nothing is sent off the device."
+      "Website content": "Reads the JSON text of the page the user opens and formats it on the device. Image previews load the image URLs found in the JSON, which go to those image hosts. Only settings are stored (storage.sync); nothing is sent to the developer."
     },
     "note": "Google's published pages (read 2027-01-01) do not name the data categories or the certification wording. Confirm the names on the item's Privacy practices tab before saving."
   }
